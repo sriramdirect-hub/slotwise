@@ -608,6 +608,13 @@ def create_app():
         finally:
             conn.close()
 
+    @app.route("/sw.js")
+    def service_worker():
+        response = app.send_static_file("sw.js")
+        response.headers["Cache-Control"] = "no-cache"
+        response.headers["Service-Worker-Allowed"] = "/"
+        return response
+    
     app.register_blueprint(group_bp)
     app.register_blueprint(public_bp)
     app.register_blueprint(recurring_bp)

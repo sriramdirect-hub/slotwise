@@ -2,7 +2,7 @@
 // Caches the app shell (styles, scripts, icons) so the layout still loads offline.
 // Pages and data are always fetched live, so meeting times are never stale.
 
-const CACHE = "slotwise-shell-v2";
+const CACHE = "slotwise-shell-v3";
 const SHELL = [
   "/static/css/style.css",
   "/static/js/main.js",

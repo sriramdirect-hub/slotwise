@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 OUT = Path("static/icons")
 OUT.mkdir(parents=True, exist_ok=True)
 
-TEAL = (29, 122, 110, 255)
+TEAL = (47, 165, 148, 255)   # brighter teal, readable on dark and light backgrounds
 GOLD = (233, 185, 73, 255)
 SUPERSAMPLE = 4  # draw large, then shrink for smooth edges
 

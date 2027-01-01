@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#16243a">
+  <meta name="description" content="Slotwise: find times that work for everyone and book one-on-one or group meetings.">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
   <title>Slotwise</title>
   <script>
     (function () {
@@ -20,7 +25,7 @@
 
   <header class="topbar">
     <a class="brand" href="{{ url_for('home') }}">
-      <span class="brand-mark" aria-hidden="true"></span>Slotwise
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M72 28H30V50H70V72H28" fill="none" stroke="#2fa594" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="83.5" cy="23.5" r="5.5" fill="#e9b949"/></svg>Slotwise
     </a>
 
     <div class="topbar-right">
@@ -37,6 +42,7 @@
       </nav>
       {% endif %}
 
+      <button id="install-btn" class="chip-btn" type="button" hidden>Install app</button>
       <button id="theme-toggle" class="chip-btn" type="button" aria-pressed="false">Dark mode</button>
 
       {% if session.user_id %}

@@ -856,3 +856,15 @@ label input, label select, label textarea { margin-top: 6px; }
 }
 
 .picker-empty { margin: 6px 0 0; font-size: 0.9rem; }
+
+
+/* ---------- Logo mark (matches the app icon) ---------- */
+.brand-mark {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
