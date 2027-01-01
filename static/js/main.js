@@ -68,3 +68,38 @@
     field.value = list.filter(function (v, i) { return list.indexOf(v) === i; }).join(", ");
   });
 })();
+
+
+// Installable app: offer an install button where the browser supports it,
+// and register the offline service worker.
+(function () {
+  var installButton = document.getElementById("install-btn");
+  var deferredPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    deferredPrompt = event;
+    if (installButton) installButton.hidden = false;
+  });
+
+  if (installButton) {
+    installButton.addEventListener("click", function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(function () {
+        deferredPrompt = null;
+        installButton.hidden = true;
+      });
+    });
+  }
+
+  window.addEventListener("appinstalled", function () {
+    if (installButton) installButton.hidden = true;
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+    });
+  }
+})();
