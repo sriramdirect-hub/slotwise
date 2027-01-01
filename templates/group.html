@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+{% from "_people_picker.html" import people_picker %}
+<header class="page-head">
+  <h1>Group meeting</h1>
+  <p class="muted">Invite up to nine people and see when everyone is free.</p>
+</header>
+
+<section class="card">
+  <form method="get" action="{{ url_for('group.group_page') }}" class="book-form">
+    <div class="span-2">
+      <label>People's emails
+        <textarea id="group-emails" name="emails" rows="2" data-picker required placeholder="alice@example.com, bob@example.com">{{ emails }}</textarea>
+      </label>
+      {{ people_picker('group-emails') }}
+    </div>
+    <label>Date
+      <input type="date" name="date" value="{{ date }}" required>
+    </label>
+    <label>Duration
+      <select name="duration">
+        {% for d in [15, 30, 45, 60, 90, 120] %}
+        <option value="{{ d }}" {% if duration == d|string %}selected{% endif %}>{{ d }} minutes</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Title
+      <input name="title" value="{{ title }}" maxlength="150">
+    </label>
+    <button type="submit" class="btn">Find times</button>
+  </form>
+</section>
+
+{% if error %}
+<div class="flash flash-error" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if cells %}
+<section class="card" aria-labelledby="heat-heading">
+  <div class="section-head">
+    <h2 id="heat-heading">When everyone could meet</h2>
+    <p class="muted">
+      Meeting with {{ invitees|map(attribute='full_name')|join(', ') }}.
+      Each cell shows how many people are free. Fully open times can be requested.
+    </p>
+  </div>
+
+  <ul class="heatmap">
+    {% for c in cells %}
+    <li class="heat-cell heat-{{ c.level }}">
+      {% if c.all_free %}
+      <form method="post" action="{{ url_for('group.create_group_booking') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="emails" value="{{ emails }}">
+        <input type="hidden" name="date" value="{{ date }}">
+        <input type="hidden" name="duration" value="{{ duration }}">
+        <input type="hidden" name="title" value="{{ title }}">
+        <input type="hidden" name="start" value="{{ c.start.isoformat() }}">
+        <button type="submit" class="heat-btn" aria-label="Request {{ c.label }}, all {{ c.total }} people free">
+          <span>{{ c.label }}</span>
+          <span class="heat-count">All {{ c.total }} free</span>
+        </button>
+      </form>
+      {% else %}
+      <div class="heat-static" aria-label="{{ c.label }}, {{ c.free }} of {{ c.total }} free">
+        <span>{{ c.label }}</span>
+        <span class="heat-count">{{ c.free }} of {{ c.total }} free</span>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <ul class="legend" aria-label="Colour key">
+    <li><span class="swatch sw-0" aria-hidden="true"></span>No one free</li>
+    <li><span class="swatch sw-2" aria-hidden="true"></span>Some free</li>
+    <li><span class="swatch sw-4" aria-hidden="true"></span>Everyone free</li>
+  </ul>
+</section>
+{% endif %}
+
+{% if ranked %}
+<section class="card" aria-labelledby="best-heading">
+  <div class="section-head">
+    <h2 id="best-heading">Best times for everyone</h2>
+    <p class="muted">Ranked by fit, in your timezone.</p>
+  </div>
+  <ul class="slot-grid">
+    {% for s in ranked[:6] %}
+    <li class="slot-card{% if s.best %} is-best{% endif %}">
+      {% if s.best %}<span class="badge-best">Best fit</span>{% endif %}
+
+      <div class="slot-times">
+        <div>
+          <span class="label">Your time</span>
+          <strong>{{ s.start|local(settings.timezone, settings.time_format) }}</strong>
+        </div>
+      </div>
+
+      <div class="meter" role="meter" aria-label="Fit score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s.score }}">
+        <span style="width: {{ s.score }}%"></span>
+      </div>
+
+      <ul class="reasons">
+        {% for r in s.reasons %}<li>{{ r }}</li>{% endfor %}
+      </ul>
+
+      <form method="post" action="{{ url_for('group.create_group_booking') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="emails" value="{{ emails }}">
+        <input type="hidden" name="date" value="{{ date }}">
+        <input type="hidden" name="duration" value="{{ duration }}">
+        <input type="hidden" name="title" value="{{ title }}">
+        <input type="hidden" name="start" value="{{ s.start.isoformat() }}">
+        <button type="submit" class="btn btn-block">Request this time</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% elif cells %}
+<section class="card">
+  <p class="muted">No time works for everyone on this day. Try another date, a shorter meeting, or fewer people.</p>
+</section>
+{% endif %}
+{% endblock %}

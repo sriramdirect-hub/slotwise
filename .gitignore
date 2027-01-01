@@ -1,0 +1,12 @@
+# Secrets and local settings
+.env
+.env.*
+
+# Python environment and caches
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Uploads
+static/uploads/

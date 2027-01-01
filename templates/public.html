@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-head">
+  <h1>Book with {{ host.full_name }}</h1>
+  <p class="muted">Dates follow the host's calendar. Times are shown in your own timezone.</p>
+</header>
+
+<section class="card">
+  <form method="get" action="{{ url_for('public.public_page', slug=slug) }}" class="book-form">
+    <label>Date
+      <input type="date" name="date" value="{{ date }}" required>
+    </label>
+    <label>Duration
+      <select name="duration">
+        {% for d in [15, 30, 45, 60, 90, 120] %}
+        <option value="{{ d }}" {% if duration == d|string %}selected{% endif %}>{{ d }} minutes</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Your timezone
+      <input name="tz" value="{{ tz }}" maxlength="50" required autocomplete="off">
+    </label>
+    <button type="submit" class="btn">Show times</button>
+  </form>
+</section>
+
+{% if error %}
+<div class="flash flash-error" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if ranked %}
+<section class="card" aria-labelledby="times-heading">
+  <div class="section-head">
+    <h2 id="times-heading">Available times</h2>
+    <p class="muted">Best options are listed first.</p>
+  </div>
+  <ul class="slot-grid">
+    {% for s in ranked %}
+    <li class="slot-card{% if s.best %} is-best{% endif %}">
+      {% if s.best %}<span class="badge-best">Best fit</span>{% endif %}
+      <strong>{{ s.start|local(tz, host.time_format) }}</strong>
+      <div class="meter" role="meter" aria-label="Fit score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s.score }}">
+        <span style="width: {{ s.score }}%"></span>
+      </div>
+      <ul class="reasons">
+        {% for r in s.reasons %}<li>{{ r }}</li>{% endfor %}
+      </ul>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card" aria-labelledby="request-heading">
+  <h2 id="request-heading">Request a time</h2>
+  <p class="muted">Sign in to your Slotwise account to send a request. New here? <a href="{{ url_for('register') }}">Create a free account</a>.</p>
+  <form method="post" action="{{ url_for('public.public_request', slug=slug) }}" class="book-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="date" value="{{ date }}">
+    <input type="hidden" name="duration" value="{{ duration }}">
+    <input type="hidden" name="tz" value="{{ tz }}">
+    <label>Time
+      <select name="start" required>
+        {% for s in ranked %}
+        <option value="{{ s.start.isoformat() }}">{{ s.start|local(tz, host.time_format) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Your email
+      <input type="email" name="email" required autocomplete="email">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <label>Title
+      <input name="title" value="Meeting" maxlength="150">
+    </label>
+    <button type="submit" class="btn">Send request</button>
+  </form>
+</section>
+{% elif date and not error %}
+<section class="card">
+  <p class="muted">The host has no open times on this day for that length. Try another date or a shorter meeting.</p>
+</section>
+{% endif %}
+{% endblock %}

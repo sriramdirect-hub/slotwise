@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-head">
+  <h1>Calendar</h1>
+  <p class="muted">Your meetings and personal busy times. Confirmed meetings are solid, pending ones are outlined in gold.</p>
+</header>
+
+<section class="card" aria-label="Your schedule">
+  <div id="calendar"></div>
+  <ul class="legend" aria-label="Colour key">
+    <li><span class="swatch ev-confirmed" aria-hidden="true"></span>Confirmed</li>
+    <li><span class="swatch ev-pending" aria-hidden="true"></span>Pending</li>
+    <li><span class="swatch ev-busy" aria-hidden="true"></span>Busy</li>
+  </ul>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script>
+  (function () {
+    var hour12 = {{ 'true' if fmt == '12' else 'false' }};
+    var el = document.getElementById('calendar');
+    var calendar = new FullCalendar.Calendar(el, {
+      initialView: 'timeGridWeek',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay'
+      },
+      buttonText: { today: 'Today', month: 'Month', week: 'Week', day: 'Day' },
+      height: 'auto',
+      nowIndicator: true,
+      allDaySlot: false,
+      slotMinTime: '07:00:00',
+      slotMaxTime: '21:00:00',
+      events: '{{ url_for("calendar_events") }}',
+      eventTimeFormat: { hour: 'numeric', minute: '2-digit', hour12: hour12 },
+      slotLabelFormat: { hour: 'numeric', minute: '2-digit', hour12: hour12 }
+    });
+    calendar.render();
+  })();
+</script>
+{% endblock %}

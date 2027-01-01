@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-head">
+  <h1>Your profile</h1>
+  <p class="muted">Your account details, preferences, and activity.</p>
+</header>
+
+<section class="card profile-head" aria-label="Account summary">
+  <div class="avatar" aria-hidden="true">{{ profile.full_name[:1]|upper }}</div>
+  <div>
+    <h2 class="profile-name">{{ profile.full_name }}</h2>
+    <p class="muted">{{ profile.email }}</p>
+    {% if profile.created_at %}
+    <p class="muted">Member since {{ profile.created_at.strftime('%d %b %Y') }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Activity</h2>
+  <div class="stat-grid">
+    <div class="stat">
+      <span class="stat-num">{{ stats.organised }}</span>
+      <span class="muted">Meetings you organised</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">{{ stats.invited }}</span>
+      <span class="muted">Meetings you were invited to</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">{{ stats.upcoming }}</span>
+      <span class="muted">Upcoming confirmed</span>
+    </div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="details-heading">
+  <h2 id="details-heading">Account details</h2>
+  <dl class="detail-grid">
+    <div><dt>Full name</dt><dd>{{ profile.full_name }}</dd></div>
+    <div><dt>Email</dt><dd>{{ profile.email }}</dd></div>
+    <div><dt>Timezone</dt><dd>{{ profile.timezone }}</dd></div>
+    <div><dt>Time format</dt><dd>{{ "24-hour" if profile.time_format == "24" else "12-hour" }}</dd></div>
+    <div><dt>Buffer between meetings</dt><dd>{{ "No buffer" if profile.buffer_minutes == 0 else profile.buffer_minutes ~ " minutes" }}</dd></div>
+    <div>
+      <dt>Public booking link</dt>
+      <dd>
+        {% if public_url %}
+        <a href="{{ public_url }}">{{ public_url }}</a>
+        {% else %}
+        <a href="{{ url_for('public.public_link_page') }}">Set up your link</a>
+        {% endif %}
+      </dd>
+    </div>
+  </dl>
+  <p class="muted">Your email is used to sign in and can't be changed here yet.</p>
+</section>
+
+<section class="card narrow-wide" aria-labelledby="edit-heading">
+  <h2 id="edit-heading">Edit details</h2>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="details">
+    <label>Full name
+      <input name="full_name" value="{{ profile.full_name }}" required minlength="2" maxlength="100" autocomplete="name">
+    </label>
+    <label>Timezone
+      <input name="timezone" value="{{ profile.timezone }}" required maxlength="50" autocomplete="off">
+    </label>
+    <button type="submit" class="btn">Save details</button>
+  </form>
+</section>
+
+<section class="card narrow-wide" aria-labelledby="password-heading">
+  <h2 id="password-heading">Change password</h2>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="password">
+    <label>Current password
+      <input type="password" name="current_password" required autocomplete="current-password">
+    </label>
+    <label>New password (8 or more characters)
+      <input type="password" name="new_password" required minlength="8" autocomplete="new-password">
+    </label>
+    <label>Confirm new password
+      <input type="password" name="confirm_password" required minlength="8" autocomplete="new-password">
+    </label>
+    <button type="submit" class="btn">Change password</button>
+  </form>
+</section>
+{% endblock %}

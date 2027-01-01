@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Reset your password</h1>
+  <p class="muted">Enter the email you signed up with. If an account exists, we'll send a link that works for one hour.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Email
+      <input type="email" name="email" required autocomplete="email">
+    </label>
+    <button type="submit" class="btn btn-block">Send reset link</button>
+  </form>
+  <p class="muted"><a href="{{ url_for('login') }}">Back to log in</a></p>
+</section>
+{% endblock %}

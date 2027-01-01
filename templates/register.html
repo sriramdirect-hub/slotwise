@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create your account</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name<input name="full_name" required></label>
+    <label>Email<input type="email" name="email" required></label>
+    <label>Password (8+ characters)<input type="password" name="password" minlength="8" required></label>
+    <label>Timezone<input name="timezone" value="Asia/Kolkata" required></label>
+    <button type="submit">Create account</button>
+  </form>
+  <p class="muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

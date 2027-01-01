@@ -1,0 +1,52 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ptest"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASSWORD: test
+      DB_NAME: slotwise
+      DB_TEST_NAME: slotwise_test
+      SECRET_KEY: ci-only-secret-key
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Create databases and load the schema
+        run: |
+          mysql -h 127.0.0.1 -uroot -ptest -e "CREATE DATABASE IF NOT EXISTS slotwise; CREATE DATABASE IF NOT EXISTS slotwise_test;"
+          mysql -h 127.0.0.1 -uroot -ptest slotwise < database/schema.sql
+          mysql -h 127.0.0.1 -uroot -ptest slotwise_test < database/schema.sql
+
+      - name: Run tests
+        run: python -m pytest -v

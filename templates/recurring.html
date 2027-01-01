@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+{% from "_people_picker.html" import people_picker %}
+<header class="page-head">
+  <h1>Recurring meetings</h1>
+  <p class="muted">Repeat a meeting daily or weekly. Every date is checked against everyone's availability before anything is saved.</p>
+</header>
+
+<section class="card" aria-labelledby="new-heading">
+  <h2 id="new-heading">New recurring meeting</h2>
+  <form method="post" action="{{ url_for('recurring.recurring_page') }}" class="book-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="span-2">
+      <label>People's emails
+        <textarea id="recurring-emails" name="emails" rows="2" data-picker required placeholder="alice@example.com, bob@example.com"></textarea>
+      </label>
+      {{ people_picker('recurring-emails') }}
+    </div>
+    <label>First meeting (your time)
+      <input type="datetime-local" name="first" required>
+    </label>
+    <label>Repeats
+      <select name="frequency">
+        <option value="weekly">Weekly</option>
+        <option value="daily">Daily</option>
+      </select>
+    </label>
+    <label>How many meetings
+      <input type="number" name="count" min="{{ min_occ }}" max="{{ max_occ }}" value="4" required>
+    </label>
+    <label>Duration
+      <select name="duration">
+        {% for d in durations %}
+        <option value="{{ d }}" {% if d == 30 %}selected{% endif %}>{{ d }} minutes</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Title
+      <input name="title" maxlength="150" value="Recurring meeting">
+    </label>
+    <button type="submit" class="btn">Create series</button>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="series-heading">
+  <h2 id="series-heading">Your series</h2>
+  {% if series %}
+  <ul class="meeting-list">
+    {% for s in series %}
+    <li>
+      <div>
+        <strong>{{ s.title }}</strong><br>
+        <span class="muted">{{ s.occurrences }} {{ s.frequency }} meetings · starts {{ s.first_start|local(tz, fmt) }}</span>
+      </div>
+      <span class="status {{ 'confirmed' if s.upcoming else 'cancelled' }}">{{ s.upcoming }} upcoming</span>
+      {% if s.upcoming %}
+      <form method="post" action="{{ url_for('recurring.cancel_recurring', series_id=s.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link-btn danger" type="submit">Cancel upcoming</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No recurring meetings yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

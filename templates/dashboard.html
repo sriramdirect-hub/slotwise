@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-head">
+  <h1>Your meetings</h1>
+  <p class="muted">Requests, suggestions, and everything on your schedule.</p>
+</header>
+
+<section class="card" aria-labelledby="series-invite-heading">
+  <h2 id="series-invite-heading">Recurring requests</h2>
+  {% if series_invites %}
+  <ul class="meeting-list">
+    {% for s in series_invites %}
+    <li class="invite">
+      <div>
+        <strong>{{ s.title }}</strong><br>
+        <span class="muted">from {{ s.organizer_name }} · {{ s.meeting_ids|length }} {{ s.frequency }} meetings · starts {{ s.first_start|local(tz, fmt) }}</span>
+      </div>
+      <div class="actions">
+        <form method="post" action="{{ url_for('recurring.respond_recurring', series_id=s.series_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="response" value="accepted">
+          <button type="submit">Accept all</button>
+        </form>
+        <form method="post" action="{{ url_for('recurring.respond_recurring', series_id=s.series_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="response" value="declined">
+          <button class="link-btn danger" type="submit">Decline all</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No recurring requests waiting.</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="waiting-heading">
+  <h2 id="waiting-heading">Waiting for your reply</h2>
+  {% if invites %}
+  <ul class="meeting-list">
+    {% for m in invites %}
+    <li class="invite">
+      <div>
+        <strong>{{ m.title }}</strong><br>
+        <span class="muted">from {{ m.organizer_name }} · {{ m.start_at|local(tz, fmt) }}</span>
+        {% if m.response == 'proposed_new_time' %}
+        <br><span class="muted">You suggested another time. Waiting for the organizer. You can still accept this time or suggest a different one.</span>
+        {% endif %}
+      </div>
+      <div class="actions">
+        <form method="post" action="{{ url_for('respond_meeting', meeting_id=m.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="response" value="accepted">
+          <button type="submit">Accept</button>
+        </form>
+        <form method="post" action="{{ url_for('respond_meeting', meeting_id=m.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="response" value="declined">
+          <button class="link-btn danger" type="submit">Decline</button>
+        </form>
+      </div>
+      <form method="post" action="{{ url_for('propose_meeting', meeting_id=m.id) }}" class="propose inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Or suggest another time (in your timezone)
+          <input type="datetime-local" name="new_start" required>
+        </label>
+        <button type="submit">Propose new time</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No requests waiting.</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="proposals-heading">
+  <h2 id="proposals-heading">New times waiting for your decision</h2>
+  {% if proposals %}
+  <ul class="meeting-list">
+    {% for p in proposals %}
+    <li class="invite">
+      <div>
+        <strong>{{ p.title }}</strong><br>
+        <span class="muted">{{ p.invitee_name }} suggested {{ p.proposed_start_at|local(tz, fmt) }}</span><br>
+        <span class="muted">Original time: {{ p.original_start|local(tz, fmt) }}</span>
+      </div>
+      <div class="actions">
+        <form method="post" action="{{ url_for('decide_meeting_proposal', meeting_id=p.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="decision" value="accept">
+          <button type="submit">Accept new time</button>
+        </form>
+        <form method="post" action="{{ url_for('decide_meeting_proposal', meeting_id=p.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="decision" value="decline">
+          <button class="link-btn danger" type="submit">Decline</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No suggested times right now.</p>
+  {% endif %}
+</section>
+
+{% for title, key in [("Pending", "pending"), ("Upcoming", "upcoming"), ("Past", "past"), ("Cancelled", "cancelled")] %}
+<section class="card" aria-labelledby="{{ key }}-heading">
+  <h2 id="{{ key }}-heading">{{ title }}</h2>
+  {% if data[key] %}
+  <ul class="meeting-list">
+    {% for m in data[key] %}
+    <li>
+      <strong>{{ m.title }}</strong>
+      <span>{{ m.start_at|local(tz, fmt) }}</span>
+      <span class="status {{ m.status }}">{{ m.status }}</span>
+      {% if m.status == 'confirmed' %}
+      <a class="btn-ghost" href="{{ url_for('meeting_ics', meeting_id=m.id) }}">Add to calendar</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nothing here yet.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% macro people_picker(target_id) -%}
+{% set people = contacts() %}
+{% if people %}
+<fieldset class="picker" aria-describedby="picker-help-{{ target_id }}">
+  <legend>Pick from people you've met</legend>
+  <p class="muted picker-help" id="picker-help-{{ target_id }}">Tick a name to add it. Untick to remove. You can still type any email.</p>
+  <ul class="picker-list">
+    {% for p in people %}
+    <li>
+      <label class="picker-item">
+        <input type="checkbox" value="{{ p.email }}" data-target="{{ target_id }}">
+        <span class="picker-text">
+          <span class="picker-name">{{ p.full_name }}</span>
+          <span class="picker-meta">{{ p.email }} · {{ p.meetings }} meeting{{ '' if p.meetings == 1 else 's' }}</span>
+        </span>
+      </label>
+    </li>
+    {% endfor %}
+  </ul>
+</fieldset>
+{% else %}
+<p class="muted picker-empty">People you meet through Slotwise will appear here, so you can tick them instead of typing.</p>
+{% endif %}
+{%- endmacro %}
+
+
+{% macro people_datalist(list_id) -%}
+{% set people = contacts() %}
+<datalist id="{{ list_id }}">
+  {% for p in people %}<option value="{{ p.email }}">{{ p.full_name }}</option>{% endfor %}
+</datalist>
+{%- endmacro %}

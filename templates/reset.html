@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  {% if valid %}
+  <h1>Choose a new password</h1>
+  <p class="muted">At least 8 characters. Your old password stops working once you save.</p>
+  <form method="post" action="{{ url_for('reset_password_page', token=token) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>New password
+      <input type="password" name="new_password" required minlength="8" autocomplete="new-password">
+    </label>
+    <label>Confirm new password
+      <input type="password" name="confirm_password" required minlength="8" autocomplete="new-password">
+    </label>
+    <button type="submit" class="btn btn-block">Save new password</button>
+  </form>
+  {% else %}
+  <h1>This link no longer works</h1>
+  <p class="muted">Reset links last one hour and can be used once.</p>
+  <a class="btn btn-block" href="{{ url_for('forgot_password') }}">Request a new link</a>
+  {% endif %}
+</section>
+{% endblock %}

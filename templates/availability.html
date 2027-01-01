@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Availability</h1>
+
+<section class="card">
+  <h2>Weekly working hours</h2>
+  {% if rules %}
+  <ul class="meeting-list">
+    {% for r in rules %}
+    <li>
+      <strong>{{ weekdays[r.weekday] }}</strong>
+      <span>{{ r.start_time|hhmm }} to {{ r.end_time|hhmm }}</span>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="delete_rule">
+        <input type="hidden" name="id" value="{{ r.id }}">
+        <button class="link-btn danger" type="submit">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No weekly hours yet.</p>
+  {% endif %}
+
+  <form method="post" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add_rule">
+    <label>Day
+      <select name="weekday">
+        {% for d in weekdays %}<option value="{{ loop.index0 }}">{{ d }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>From<input type="time" name="start" value="09:00" required></label>
+    <label>To<input type="time" name="end" value="18:00" required></label>
+    <button type="submit">Add hours</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Days off</h2>
+  {% if overrides %}
+  <ul class="meeting-list">
+    {% for o in overrides %}
+    <li>
+      <strong>{{ o.override_date.strftime('%d %b %Y') }}</strong>
+      <span>Unavailable all day</span>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="delete_override">
+        <input type="hidden" name="id" value="{{ o.id }}">
+        <button class="link-btn danger" type="submit">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No days off planned.</p>
+  {% endif %}
+
+  <form method="post" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add_day_off">
+    <label>Date<input type="date" name="day" required></label>
+    <button type="submit">Add day off</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Busy times (personal plans)</h2>
+  <p class="muted">Other people see only that you're busy. Labels stay private.</p>
+  {% if busy %}
+  <ul class="meeting-list">
+    {% for b in busy %}
+    <li>
+      <strong>{{ b.label or "Busy" }}</strong>
+      <span>{{ b.start_at|local(tz) }} to {{ b.end_at|local(tz) }}</span>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="delete_busy">
+        <input type="hidden" name="id" value="{{ b.id }}">
+        <button class="link-btn danger" type="submit">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No upcoming busy times.</p>
+  {% endif %}
+
+  <form method="post" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add_busy">
+    <label>Start<input type="datetime-local" name="start" required></label>
+    <label>End<input type="datetime-local" name="end" required></label>
+    <label>Label (optional)<input name="label" maxlength="100" placeholder="Doctor visit"></label>
+    <button type="submit">Add busy time</button>
+  </form>
+</section>
+{% endblock %}

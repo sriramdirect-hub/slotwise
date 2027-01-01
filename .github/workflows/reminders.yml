@@ -1,0 +1,17 @@
+name: Send meeting reminders
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the reminder endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          REMINDER_TOKEN: ${{ 9tzfInRSxft6QM3hlXpXME8Z09pmhcbWTcywpjR14x0 }}
+        run: |
+          curl -fsS -H "X-Task-Token: $REMINDER_TOKEN" "$APP_URL/tasks/reminders"

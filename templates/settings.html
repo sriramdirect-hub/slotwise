@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-head">
+  <h1>Settings</h1>
+  <p class="muted">Choose how times look and how much space you keep between meetings.</p>
+</header>
+
+<section class="card narrow">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <fieldset class="fieldset">
+      <legend>Time format</legend>
+      <label class="radio-row">
+        <input type="radio" name="time_format" value="12" {% if settings.time_format == "12" %}checked{% endif %}>
+        12-hour (for example, 6:00 PM)
+      </label>
+      <label class="radio-row">
+        <input type="radio" name="time_format" value="24" {% if settings.time_format == "24" %}checked{% endif %}>
+        24-hour (for example, 18:00)
+      </label>
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend>Buffer between meetings</legend>
+      <p class="muted">Keeps a gap before and after each of your meetings, so back-to-back bookings don't happen.</p>
+      <label>Buffer
+        <select name="buffer_minutes">
+          {% for m in choices %}
+          <option value="{{ m }}" {% if m == buffer %}selected{% endif %}>{{ "No buffer" if m == 0 else m ~ " minutes" }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </fieldset>
+
+    <button type="submit" class="btn">Save settings</button>
+  </form>
+  <p class="muted">Timezone: {{ settings.timezone }}</p>
+</section>
+
+<section class="card narrow">
+  <h2>Public booking link</h2>
+  <p class="muted">Let people request a time with you from a shareable link.</p>
+  <a class="btn-ghost" href="{{ url_for('public.public_link_page') }}">Manage my link</a>
+</section>
+{% endblock %}

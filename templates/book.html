@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+{% from "_people_picker.html" import people_datalist %}
+<header class="page-head">
+  <h1>Book a meeting</h1>
+  <p class="muted">Find times you're both free, then choose the one that suits you best.</p>
+</header>
+
+{{ people_datalist('people-list') }}
+
+<section class="card">
+  <form method="get" action="{{ url_for('book_page') }}" class="book-form">
+    <label>Their email
+      <input type="email" name="email" value="{{ email }}" required autocomplete="off" list="people-list">
+    </label>
+    <label>Date
+      <input type="date" name="date" value="{{ date }}" required>
+    </label>
+    <label>Duration
+      <select name="duration">
+        {% for d in [15, 30, 45, 60, 90, 120] %}
+        <option value="{{ d }}" {% if duration == d|string %}selected{% endif %}>{{ d }} minutes</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Title
+      <input name="title" value="{{ title }}" maxlength="150">
+    </label>
+    <button type="submit" class="btn">Find times</button>
+  </form>
+</section>
+
+{% if error %}
+<div class="flash flash-error" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if invitee %}
+<section class="card" aria-labelledby="slots-heading">
+  <div class="section-head">
+    <h2 id="slots-heading">Times for you and {{ invitee.full_name }}</h2>
+    <p class="muted">Ranked by fit. Each time shows your local time and theirs.</p>
+  </div>
+
+  {% if ranked %}
+  <ul class="slot-grid">
+    {% for s in ranked %}
+    <li class="slot-card{% if s.best %} is-best{% endif %}">
+      {% if s.best %}<span class="badge-best">Best fit</span>{% endif %}
+
+      <div class="slot-times">
+        <div>
+          <span class="label">You</span>
+          <strong>{{ s.start|local(settings.timezone, settings.time_format) }}</strong>
+        </div>
+        <div>
+          <span class="label">{{ invitee.full_name }}</span>
+          <span>{{ s.start|local(invitee.timezone, settings.time_format) }}</span>
+        </div>
+      </div>
+
+      <div class="meter" role="meter" aria-label="Fit score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s.score }}">
+        <span style="width: {{ s.score }}%"></span>
+      </div>
+
+      <ul class="reasons">
+        {% for r in s.reasons %}<li>{{ r }}</li>{% endfor %}
+      </ul>
+
+      <form method="post" action="{{ url_for('create_booking') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="email" value="{{ email }}">
+        <input type="hidden" name="date" value="{{ date }}">
+        <input type="hidden" name="duration" value="{{ duration }}">
+        <input type="hidden" name="title" value="{{ title }}">
+        <input type="hidden" name="start" value="{{ s.start.isoformat() }}">
+        <button type="submit" class="btn btn-block">Request this time</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No common free time on this date for that duration. Try another date or a shorter meeting.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
