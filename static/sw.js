@@ -1,8 +1,9 @@
 // Slotwise service worker.
 // Caches the app shell (styles, scripts, icons) so the layout still loads offline.
+// Styles and scripts are fetched from the network first, so updates show up right away.
 // Pages and data are always fetched live, so meeting times are never stale.
 
-const CACHE = "slotwise-shell-v3";
+const CACHE = "slotwise-shell-v4";
 const SHELL = [
   "/static/css/style.css",
   "/static/js/main.js",
@@ -13,14 +14,18 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(SHELL))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -32,21 +37,24 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Only serve cached copies for static files. Everything else goes to the network.
+  // Static files: try the network first so the newest CSS and JS always load.
+  // Use the saved copy only when the phone is offline.
   if (url.pathname.startsWith("/static/")) {
     event.respondWith(
-      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }))
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }
 
-  // Pages: try the network, and show a simple offline message if it's unavailable
+  // Pages: always go to the network. Show a simple offline message if unavailable.
   event.respondWith(
     fetch(req).catch(() => new Response(
       "<!doctype html><meta charset='utf-8'><title>Offline</title>" +
